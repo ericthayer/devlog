@@ -57,7 +57,7 @@ Assets use `case_study_id` foreign key. Always map in both directions (see [App.
 ## AI-Powered Workflows
 
 ### Asset Analysis
-Files uploaded trigger two-phase AI analysis via [geminiService.ts](src/services/geminiService.ts):
+Files uploaded trigger two-phase AI analysis via [geminiService.ts](src/services/geminiService.ts), a thin client for the `gemini` Supabase Edge Function ([supabase/functions/gemini](supabase/functions/gemini/index.ts)). Never call Gemini from the browser:
 1. **analyzeAsset**: Extracts metadata for naming convention `[topic]-[type]-[context]-[variant]-[version].[ext]`
 2. **generateCaseStudy**: Synthesizes all assets into structured case study
 
@@ -65,7 +65,7 @@ Files uploaded trigger two-phase AI analysis via [geminiService.ts](src/services
 - `gemini-2.5-flash`: With thinking mode (set `thinkingBudget` + `maxOutputTokens` together)
 - `gemini-2.0-flash`: Faster, no thinking mode
 
-All Gemini calls use typed JSON schemas via `responseSchema` parameter.
+Models, prompts, and `responseSchema` live server-side in [prompts.ts](supabase/functions/gemini/prompts.ts).
 
 ### Storage Upload Pattern
 [dbService.ts](src/services/dbService.ts#L54-L78) converts blob URLs to Supabase Storage:
@@ -92,7 +92,7 @@ setErrorMessage(`Failed to save: ${error.message}`);
 ```
 
 ### Try-Catch Patterns
-- **AI Operations**: Catch and retry without thinking mode if thinking fails ([geminiService.ts](src/services/geminiService.ts#L64-L68))
+- **AI Operations**: Catch and retry without thinking mode if thinking fails (server-side in [supabase/functions/gemini/index.ts](supabase/functions/gemini/index.ts))
 - **Database Operations**: Catch, log, show toast, but don't block UI ([App.tsx](src/App.tsx#L284-L290))
 - **File Processing**: Return `null` for failed files, continue processing others ([App.tsx](src/App.tsx#L164-L167))
 
@@ -101,9 +101,10 @@ Save operations update UI immediately, then sync to database. If DB fails, show 
 
 ## Environment Variables
 Required in `.env`:
-- `VITE_API_KEY`: Google Gemini API key
 - `VITE_SUPABASE_URL`: Supabase project URL
 - `VITE_SUPABASE_ANON_KEY`: Public anon key (client-side safe)
+
+Never put secrets in `VITE_*` vars: Vite inlines them into the public bundle. The Gemini key is the `GEMINI_API_KEY` secret of the `gemini` Supabase Edge Function.
 
 ## Development Commands
 - `npm run dev`: Vite dev server on port 3000
