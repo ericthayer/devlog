@@ -31,7 +31,7 @@ supabase secrets set ALLOWED_ORIGINS=https://your-site.netlify.app,http://localh
 supabase functions deploy gemini
 ```
 
-Only signed-in users with the `publisher` role in `user_roles` can call it.
+Only signed-in users whose `user_roles.role` is `publisher` or `super_admin` can call it.
 
 ## Supabase Setup
 

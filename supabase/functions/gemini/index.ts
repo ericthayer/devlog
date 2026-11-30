@@ -34,7 +34,10 @@ const json = (body: unknown, status: number, origin: string | null): Response =>
     headers: { ...corsHeaders(origin), "Content-Type": "application/json" },
   });
 
-/** Only signed-in publishers may spend Gemini quota. */
+/** Roles allowed to spend Gemini quota. super_admin is the owner role added with the RLS rework. */
+const AI_ROLES: ReadonlySet<string> = new Set(["publisher", "super_admin"]);
+
+/** Only signed-in publishers (or super_admins) may spend Gemini quota. */
 const requirePublisher = async (req: Request): Promise<void> => {
   const authHeader = req.headers.get("Authorization");
   if (!authHeader) throw new HttpError(401, "Not signed in");
@@ -52,7 +55,7 @@ const requirePublisher = async (req: Request): Promise<void> => {
     .select("role")
     .eq("user_id", user.id)
     .maybeSingle();
-  if (roleRow?.role !== "publisher") throw new HttpError(403, "Publisher role required");
+  if (!AI_ROLES.has(roleRow?.role ?? "")) throw new HttpError(403, "Publisher role required");
 };
 
 const parseRequest = (body: unknown): GeminiRequest => {
