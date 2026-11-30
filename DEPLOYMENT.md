@@ -15,6 +15,7 @@ Set these variables in your deployment platform:
 VITE_API_KEY=your_google_gemini_api_key
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+VITE_SITE_URL=https://thayer-devlog.netlify.app  # auth email redirect target; optional, defaults to current origin
 ```
 
 ## Supabase Setup
