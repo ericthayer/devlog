@@ -1,5 +1,5 @@
 import { supabase } from '../utils/supabase';
-import { Asset, CaseStudy } from '../types';
+import { Asset, CaseStudy, PostStatus } from '../types';
 
 // Helper to check if string is UUID
 const isUUID = (str: string) => {
@@ -120,4 +120,33 @@ export const getCaseStudies = async () => {
 
   if (error) throw error;
   return data;
+};
+
+/** Publishing fields returned by `set_post_status`, mapped to app naming. */
+export interface PostStatusResult {
+  id: string;
+  status: PostStatus;
+  slug: string;
+  publishedAt: string | null;
+  updatedAt: string;
+}
+
+/**
+ * Changes a post's status through the `set_post_status` RPC.
+ * The database checks edit rights, sets `published_at` on first publish,
+ * and keeps the slug locked once published.
+ */
+export const setPostStatus = async (id: string, status: PostStatus): Promise<PostStatusResult> => {
+  const { data, error } = await supabase.rpc('set_post_status', { p_id: id, p_status: status });
+
+  if (error) throw error;
+  if (!data) throw new Error(`No post returned for ${id}`);
+
+  return {
+    id: data.id,
+    status: data.status,
+    slug: data.slug,
+    publishedAt: data.published_at,
+    updatedAt: data.updated_at
+  };
 };

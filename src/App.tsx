@@ -58,6 +58,9 @@ const App: React.FC = () => {
             title: s.title,
             status: s.status,
             date: s.created_at, // Map created_at to date
+            slug: s.slug,
+            publishedAt: s.published_at,
+            updatedAt: s.updated_at,
             tags: s.tags || [],
             problem: s.problem,
             approach: s.approach,
