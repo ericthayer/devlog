@@ -3,7 +3,8 @@
 ## Prerequisites
 
 Before deploying, ensure you have:
-- Google Gemini API key
+- Google Gemini API key (stored as a Supabase function secret)
+- Supabase CLI (to deploy the `gemini` Edge Function)
 - Supabase project (with database and storage configured)
 - Node.js 18+ installed locally
 
@@ -12,11 +13,26 @@ Before deploying, ensure you have:
 Set these variables in your deployment platform:
 
 ```env
-VITE_API_KEY=your_google_gemini_api_key
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 VITE_SITE_URL=https://thayer-devlog.netlify.app  # auth email redirect target; optional, defaults to current origin
 ```
+
+The Gemini key is **not** a client variable. See [Gemini Edge Function](#gemini-edge-function).
+
+### Gemini Edge Function
+
+All Gemini calls go through the `gemini` Supabase Edge Function (`supabase/functions/gemini`). The Gemini key is a function secret and must **never** be set as a `VITE_*` variable, because Vite inlines every `VITE_*` value into the public JS bundle.
+
+```bash
+supabase link --project-ref <your-project-ref>
+supabase secrets set GEMINI_API_KEY=your_google_gemini_api_key
+# Optional: restrict CORS to your site(s)
+supabase secrets set ALLOWED_ORIGINS=https://your-site.netlify.app,http://localhost:3000
+supabase functions deploy gemini
+```
+
+Only signed-in users whose `user_roles.role` is `publisher` or `super_admin` can call it.
 
 ## Supabase Setup
 
@@ -103,7 +119,7 @@ vercel
 
 4. Add environment variables in Vercel Dashboard:
    - Go to your project → Settings → Environment Variables
-   - Add `VITE_API_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+   - Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
 
 5. Redeploy to apply environment variables:
 ```bash
@@ -137,7 +153,7 @@ netlify deploy --prod
 
 4. Set environment variables in Netlify Dashboard:
    - Go to Site Settings → Build & Deploy → Environment
-   - Add the three environment variables
+   - Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (do not add a Gemini key here)
 
 ### netlify.toml Configuration
 
