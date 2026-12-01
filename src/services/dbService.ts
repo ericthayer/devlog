@@ -1,5 +1,6 @@
 import { supabase } from '../utils/supabase';
 import { Asset, CaseStudy, PostStatus } from '../types';
+import { ASSET_BUCKET, signAssetUrls, storedUrlForPath, toStoredAssetUrl, withSignedAssetUrls } from './assetUrls';
 
 // Helper to check if string is UUID
 const isUUID = (str: string) => {
@@ -49,7 +50,8 @@ export const saveCaseStudy = async (caseStudy: Partial<CaseStudy>, assets: Asset
 
   // 3. Upload Blobs to Storage & Prepare for Insert
   const assetsToInsert = await Promise.all(assets.map(async (asset) => {
-    let assetUrl = asset.url;
+    // Never persist a short-lived signed URL: store the canonical locator.
+    let assetUrl = toStoredAssetUrl(asset.url);
 
     // If it's a local Blob URL, upload to Supabase Storage
     if (assetUrl.startsWith('blob:')) {
@@ -61,7 +63,7 @@ export const saveCaseStudy = async (caseStudy: Partial<CaseStudy>, assets: Asset
         const filePath = `${newId}/${asset.aiName}`;
         
         const { error: uploadError } = await supabase.storage
-          .from('assets')
+          .from(ASSET_BUCKET)
           .upload(filePath, blob, {
             upsert: true
           });
@@ -75,11 +77,7 @@ export const saveCaseStudy = async (caseStudy: Partial<CaseStudy>, assets: Asset
           throw uploadError;
         }
 
-        const { data: { publicUrl } } = supabase.storage
-          .from('assets')
-          .getPublicUrl(filePath);
-          
-        assetUrl = publicUrl;
+        assetUrl = storedUrlForPath(filePath);
       } catch (e) {
         console.error("Error processing asset upload", e);
         throw e;
@@ -109,7 +107,8 @@ export const saveCaseStudy = async (caseStudy: Partial<CaseStudy>, assets: Asset
     if (assetsError) throw assetsError;
   }
 
-  return { caseStudy: csData, assets: assetsToInsert };
+  // Hand the UI loadable URLs; the bucket is private.
+  return { caseStudy: csData, assets: await withSignedAssetUrls(assetsToInsert) };
 };
 
 export const getCaseStudies = async () => {
@@ -119,7 +118,19 @@ export const getCaseStudies = async () => {
     .order('created_at', { ascending: false });
 
   if (error) throw error;
-  return data;
+  if (!data) return data;
+
+  // One signing request for every file on the page; the bucket is private.
+  const signed = await signAssetUrls(
+    data.flatMap((row) => (row.assets ?? []).map((asset: { url: string | null }) => asset.url ?? ''))
+  );
+
+  return data.map((row) => ({
+    ...row,
+    assets: (row.assets ?? []).map((asset: { url: string | null }) =>
+      asset.url ? { ...asset, url: signed.get(asset.url) ?? asset.url } : asset
+    )
+  }));
 };
 
 /** Publishing fields returned by `set_post_status`, mapped to app naming. */
