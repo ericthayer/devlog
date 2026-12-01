@@ -1,6 +1,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { Icon } from './Icon';
+import { PostTitle } from './PostTitle/PostTitle';
 import { CaseStudy } from '../types';
 
 interface TimelineViewProps {
@@ -149,9 +150,9 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                   </div>
                 </div>
 
-                <h3 className="text-3xl md:text-4xl font-black leading-tight mb-6 group-hover:underline uppercase italic line-clamp-2 decoration-8 decoration-amber-300 underline-offset-4">
+                <PostTitle as="h3" variant="card" className="group-hover:underline decoration-8 decoration-amber-300 underline-offset-4">
                   {study.title}
-                </h3>
+                </PostTitle>
 
                 <p className="text-base line-clamp-3 mb-8 opacity-70 leading-relaxed font-bold text-zinc-600 flex-1">
                   {study.problem}
