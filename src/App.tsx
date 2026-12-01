@@ -58,6 +58,9 @@ const App: React.FC = () => {
             title: s.title,
             status: s.status,
             date: s.created_at, // Map created_at to date
+            slug: s.slug,
+            publishedAt: s.published_at,
+            updatedAt: s.updated_at,
             tags: s.tags || [],
             problem: s.problem,
             approach: s.approach,
@@ -451,7 +454,7 @@ const App: React.FC = () => {
   }
 
   // Check permissions for create/edit operations
-  const canEdit = user.role === 'publisher';
+  const canEdit = user.role === 'publisher' || user.role === 'super_admin';
 
   return (
     <div className={`h-screen flex flex-col md:flex-row bg-[#F9F9F9] selection:bg-amber-300 selection:text-black ${preferences.theme === 'dark' ? 'dark-mode-sim' : ''}`}>

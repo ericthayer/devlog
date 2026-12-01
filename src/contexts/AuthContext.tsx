@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../utils/supabase';
+import { getSiteUrl } from '../utils/siteUrl';
 import { User, UserRole } from '../types';
 
 interface AuthContextType {
@@ -46,35 +48,44 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check active session
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (session?.user) {
-        const role = await getUserRole(session.user.id);
-        setUser({
-          id: session.user.id,
-          email: session.user.email!,
-          role
-        });
+    let active = true;
+
+    const resolveUser = async (session: Session | null): Promise<void> => {
+      try {
+        if (!session?.user) {
+          if (active) setUser(null);
+          return;
+        }
+        let role: UserRole = 'reader';
+        try {
+          role = await getUserRole(session.user.id);
+        } catch (err) {
+          // Least-privilege fallback: never block the app on a role lookup failure.
+          console.error('Failed to resolve user role', err);
+        }
+        if (active) {
+          setUser({ id: session.user.id, email: session.user.email ?? '', role });
+        }
+      } finally {
+        if (active) setLoading(false);
       }
-      setLoading(false);
+    };
+
+    // onAuthStateChange fires INITIAL_SESSION on subscribe, so a separate
+    // getSession() call is unnecessary. The callback runs while supabase-js
+    // holds its auth lock; awaiting another Supabase call inside it (the
+    // user_roles query) deadlocks session restore on reload. Defer the work
+    // out of the callback so the lock is released first.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setTimeout(() => {
+        void resolveUser(session);
+      }, 0);
     });
 
-    // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (session?.user) {
-        const role = await getUserRole(session.user.id);
-        setUser({
-          id: session.user.id,
-          email: session.user.email!,
-          role
-        });
-      } else {
-        setUser(null);
-      }
-      setLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const signIn = async (email: string, password: string) => {
@@ -98,7 +109,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signUp = async (email: string, password: string, role: UserRole, requestPublisher: boolean = false) => {
     const { data, error } = await supabase.auth.signUp({
       email,
-      password
+      password,
+      options: {
+        // Without this, Supabase uses the project Site URL (currently localhost).
+        emailRedirectTo: getSiteUrl()
+      }
     });
 
     if (error) throw error;
@@ -111,11 +126,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         publisher_requested: requestPublisher
       });
 
-      setUser({
-        id: data.user.id,
-        email: data.user.email!,
-        role
-      });
+      // With email confirmation on, signUp returns no session until the link is
+      // clicked. Only treat the user as signed in once a session exists.
+      if (data.session) {
+        setUser({
+          id: data.user.id,
+          email: data.user.email!,
+          role
+        });
+      }
     }
   };
 
@@ -123,7 +142,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: window.location.origin
+        redirectTo: getSiteUrl()
       }
     });
 

@@ -32,7 +32,6 @@
     "semantic-release": "semantic-release"
   },
   "dependencies": {
-    "@google/genai": "^1.37.0",
     "@supabase/supabase-js": "^2.91.0",
     "jszip": "3.10.1",
     "lucide-react": "^0.562.0",

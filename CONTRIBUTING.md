@@ -38,9 +38,10 @@ Thank you for your interest in contributing to DevLog! This guide will help you 
    ```bash
    cp .env.example .env
    # Edit .env with your API keys:
-   # - VITE_API_KEY (Google Gemini)
    # - VITE_SUPABASE_URL
    # - VITE_SUPABASE_ANON_KEY
+   # The Gemini key is a Supabase function secret, never a VITE_* var.
+   # See DEPLOYMENT.md#gemini-edge-function
    ```
 
 4. **Run database migrations**
