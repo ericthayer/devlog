@@ -56,7 +56,7 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
         </div>
 
         <div className="mb-10 space-y-2">
-          <h3 className="text-4xl font-black uppercase italic leading-tight">
+          <h3 className="text-4xl font-bold uppercase leading-tight">
             {isThinkingEnabled ? 'Deep Intelligence Engaged...' : 'Gemini Thinking...'}
           </h3>
           <div className="mono text-[10px] font-bold tracking-[0.3em] opacity-60 uppercase">
@@ -68,7 +68,7 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
           <ProgressBar progress={progress} label={stepLabels[step]} />
         </div>
 
-        <div className="grid grid-cols-3 gap-2 mono text-[9px] font-black uppercase mb-12">
+        <div className="grid grid-cols-3 gap-2 mono text-[9px] font-bold uppercase mb-12">
           <div className={`p-2 border-2 ${step === 'analyzing' ? 'bg-black text-white' : 'border-black/20 text-black/40'}`}>01_PARSE</div>
           <div className={`p-2 border-2 ${step === 'generating' ? 'bg-black text-white' : 'border-black/20 text-black/40'}`}>02_SYNTH</div>
           <div className={`p-2 border-2 ${step === 'finalizing' ? 'bg-black text-white' : 'border-black/20 text-black/40'}`}>03_FORMAT</div>
@@ -77,7 +77,7 @@ export const ProcessingModal: React.FC<ProcessingModalProps> = ({
         <div className="pt-8 border-t-2 border-black/10">
           <button 
             onClick={() => onMinimize(true)}
-            className="mono text-xs font-black uppercase underline hover:no-underline hover:text-black/60 transition-colors"
+            className="mono text-xs font-bold uppercase underline hover:no-underline hover:text-black/60 transition-colors"
           >
             Continue working in background
           </button>

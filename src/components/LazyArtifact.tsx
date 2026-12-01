@@ -77,7 +77,7 @@ export const LazyArtifact: React.FC<LazyArtifactProps> = ({ artifact }) => {
       ) : (
         <div className="p-8 text-center flex flex-col items-center gap-3">
           <Icon name="FileCode" size={48} className="opacity-10 group-hover:opacity-30 transition-opacity" />
-          <span className="mono text-[8px] font-black uppercase opacity-20">No_Preview_Avail</span>
+          <span className="mono text-[8px] font-bold uppercase opacity-20">No_Preview_Avail</span>
         </div>
       )}
 

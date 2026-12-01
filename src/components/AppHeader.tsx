@@ -41,18 +41,18 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         {onBack && (
           <button
             onClick={onBack}
-            className="hidden items-center gap-3 font-black uppercase hover:translate-x-[-4px] transition-transform group"
+            className="hidden items-center gap-3 font-bold uppercase hover:translate-x-[-4px] transition-transform group"
           >
             <div className="bg-black text-white p-2 group-hover:bg-amber-300 group-hover:text-black transition-colors brutalist-border">
               <Icon name="ArrowLeft" size={18} />
             </div>
-            <span className="mono text-[10px] font-black hidden sm:inline">Back_Return</span>
+            <span className="mono text-[10px] font-bold hidden sm:inline">Back_Return</span>
           </button>
         )}
         <div className="min-w-0">
           {/* Fluid on phones and breakable after each underscore, so the title wraps
               to two lines instead of running under the action buttons. */}
-          <h2 className="text-[clamp(1.125rem,0.5rem+3vw,1.5rem)] md:text-4xl font-black uppercase italic tracking-tighter leading-none">
+          <h2 className="text-[clamp(1.125rem,0.5rem+3vw,1.5rem)] md:text-4xl font-bold uppercase tracking-tighter leading-none">
             {getViewTitle().split('_').map((part, i, parts) => (
               <React.Fragment key={part}>
                 {part}
