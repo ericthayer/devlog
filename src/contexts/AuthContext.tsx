@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../utils/supabase';
-import { getSiteUrl } from '../utils/siteUrl';
+import { getStudioUrl } from '../utils/siteUrl';
 import { User, UserRole } from '../types';
 
 interface AuthContextType {
@@ -112,7 +112,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       password,
       options: {
         // Without this, Supabase uses the project Site URL (currently localhost).
-        emailRedirectTo: getSiteUrl()
+        emailRedirectTo: getStudioUrl()
       }
     });
 
@@ -142,7 +142,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: getSiteUrl()
+        redirectTo: getStudioUrl()
       }
     });
 

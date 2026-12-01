@@ -89,7 +89,7 @@ describe('AuthProvider signUp', () => {
     expect(mocks.signUp).toHaveBeenCalledWith({
       email: 'a@b.co',
       password: 'pw',
-      options: { emailRedirectTo: `${window.location.origin}/` },
+      options: { emailRedirectTo: `${window.location.origin}/studio` },
     });
   });
 });
