@@ -38,7 +38,8 @@ export const PublicIndexView: React.FC = () => {
 
   return (
     <>
-      <h1 className="sr-only">Published posts</h1>
+      <h1 className="sr-only">DEVSIGNER LOG</h1>
+      <h2 className="sr-only">Published posts</h2>
       <TimelineView
         caseStudies={state.posts}
         assetsCount={state.posts.reduce((acc, s) => acc + s.artifacts.length, 0)}
