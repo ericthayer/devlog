@@ -36,8 +36,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 bg-white border-b-4 border-black p-4 md:p-6 z-40 flex justify-between items-center">
-      <div className="flex items-center gap-6">
+    <header className="sticky top-0 bg-white border-b-4 border-black p-4 md:p-6 z-40 flex justify-between items-center gap-3">
+      <div className="flex items-center gap-6 min-w-0">
         {onBack && (
           <button
             onClick={onBack}
@@ -49,9 +49,16 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             <span className="mono text-[10px] font-black hidden sm:inline">Back_Return</span>
           </button>
         )}
-        <div>
-          <h2 className="text-2xl md:text-4xl font-black uppercase italic tracking-tighter leading-none">
-            {getViewTitle()}
+        <div className="min-w-0">
+          {/* Fluid on phones and breakable after each underscore, so the title wraps
+              to two lines instead of running under the action buttons. */}
+          <h2 className="text-[clamp(1.125rem,0.5rem+3vw,1.5rem)] md:text-4xl font-black uppercase italic tracking-tighter leading-none">
+            {getViewTitle().split('_').map((part, i, parts) => (
+              <React.Fragment key={part}>
+                {part}
+                {i < parts.length - 1 && <>_<wbr /></>}
+              </React.Fragment>
+            ))}
           </h2>
           <div className="flex gap-2 mt-1">
             <span className="mono text-[8px] font-bold bg-black text-amber-300 px-1.5 py-0.5 uppercase tracking-widest">
@@ -61,7 +68,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         </div>
       </div>
 
-      <div className="flex gap-3 md:gap-4 items-center">
+      <div className="flex shrink-0 gap-2 sm:gap-3 md:gap-4 items-center">
         {user && (
           <div className="hidden md:flex items-center gap-2 bg-black text-amber-300 px-3 py-2 brutalist-border">
             <span className="mono text-xs font-bold">{user.role.toUpperCase()}</span>
@@ -74,7 +81,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           variant="secondary"
           onClick={signOut}
           title="Sign Out"
-          className="text-sm py-2 px-4 hover:bg-red-600 hover:text-white transition-colors"
+          className="text-sm py-2 px-4 max-sm:!px-3 hover:bg-red-600 hover:text-white transition-colors"
         >
           <Icon name="LogOut" size={20} />
         </BrutalistButton>
@@ -83,7 +90,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           variant={isSettingsOpen ? 'primary' : 'secondary'}
           onClick={onToggleSettings}
           title="Global Settings"
-          className={`text-sm py-2 px-6 hover:brutalist-shadow-active hover:-translate-y-1 transition-all brutalist-shadow-sm ${isSettingsOpen ? 'bg-amber-300' : ''}`}
+          className={`text-sm py-2 px-6 max-sm:!px-3 hover:brutalist-shadow-active hover:-translate-y-1 transition-all brutalist-shadow-sm ${isSettingsOpen ? 'bg-amber-300' : ''}`}
         >
           <Icon name="Settings" size={24} />
         </BrutalistButton>
@@ -92,7 +99,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           <BrutalistButton
             variant={isUploadOpen ? 'primary' : 'secondary'}
             onClick={onToggleUpload}
-            className={`text-sm py-2 px-6 hover:brutalist-shadow-active hover:-translate-y-1 transition-all brutalist-shadow-sm relative ${isUploadOpen ? 'bg-amber-300' : ''}`}
+            className={`text-sm py-2 px-6 max-sm:!px-3 hover:brutalist-shadow-active hover:-translate-y-1 transition-all brutalist-shadow-sm relative ${isUploadOpen ? 'bg-amber-300' : ''}`}
           >
             <Icon name="Zap" size={24} />
           </BrutalistButton>
