@@ -53,7 +53,7 @@ export const LoginView: React.FC = () => {
     <div className="min-h-screen bg-[#666666] flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-white brutalist-border brutalist-shadow-lg p-8">
         <div className="mb-8">
-          <h1 className="text-4xl font-black mb-2">
+          <h1 className="text-4xl font-bold mb-2">
             {isSignUp ? 'CREATE ACCOUNT' : 'SIGN IN'}
           </h1>
           <p className="text-sm text-gray-600 mono">

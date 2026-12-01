@@ -10,8 +10,8 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({ progress, label }) => 
   return (
     <div className="w-full space-y-3">
       <div className="flex justify-between items-end">
-        <span className="mono text-[10px] font-black uppercase tracking-widest text-black/60">{label}</span>
-        <span className="mono text-[10px] font-black">{Math.round(progress)}%</span>
+        <span className="mono text-[10px] font-bold uppercase tracking-widest text-black/60">{label}</span>
+        <span className="mono text-[10px] font-bold">{Math.round(progress)}%</span>
       </div>
       <div className="h-6 w-full bg-white brutalist-border p-1">
         <div 
