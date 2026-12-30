@@ -3,11 +3,16 @@ import React, { useState, useMemo } from 'react';
 import { Icon } from './Icon';
 import { PostTitle } from './PostTitle/PostTitle';
 import { CaseStudy } from '../types';
+import { Link } from '../router/Link';
 
 interface TimelineViewProps {
   caseStudies: CaseStudy[];
   assetsCount: number;
   onSelectStudy: (study: CaseStudy) => void;
+  /** When set, each card title is a real link to this URL (public feed). */
+  getStudyHref?: (study: CaseStudy) => string;
+  /** Hide the all/draft/published filter (public feed shows published only). */
+  showStatusFilter?: boolean;
 }
 
 type SortOrder = 'newest' | 'oldest';
@@ -15,7 +20,9 @@ type SortOrder = 'newest' | 'oldest';
 export const TimelineView: React.FC<TimelineViewProps> = ({
   caseStudies,
   assetsCount,
-  onSelectStudy
+  onSelectStudy,
+  getStudyHref,
+  showStatusFilter = true
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<'all' | 'draft' | 'published'>('all');
@@ -76,6 +83,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
           </div>
 
           <div className="flex flex-wrap gap-3">
+            {showStatusFilter && (
             <div className="flex brutalist-border bg-white overflow-hidden h-full">
               {(['all', 'draft', 'published'] as const).map((status) => (
                 <button
@@ -88,6 +96,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                 </button>
               ))}
             </div>
+            )}
 
             <button
               onClick={() => setSortOrder(prev => prev === 'newest' ? 'oldest' : 'newest')}
@@ -151,7 +160,11 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                 </div>
 
                 <PostTitle as="h3" variant="card" className="group-hover:underline decoration-8 decoration-amber-300 underline-offset-4">
-                  {study.title}
+                  {getStudyHref ? (
+                    <Link to={getStudyHref(study)} className="focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-300">
+                      {study.title}
+                    </Link>
+                  ) : study.title}
                 </PostTitle>
 
                 <p className="text-base line-clamp-3 mb-8 opacity-70 leading-relaxed font-bold text-zinc-600 flex-1">
