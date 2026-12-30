@@ -14,6 +14,11 @@ vi.mock('../utils/supabase', () => ({
   supabase: { from: (t: string) => { calls.push(['from', [t]]); return builder; } }
 }));
 
+const signAssetUrls = vi.fn(async (urls: readonly string[]) =>
+  new Map(urls.map((u) => [u, `${u}?token=signed`]))
+);
+vi.mock('../services/assetUrls', () => ({ signAssetUrls: (urls: readonly string[]) => signAssetUrls(urls) }));
+
 import { getPublishedPost, listPublishedPosts } from '../services/publicPostService';
 
 const row = {
@@ -36,7 +41,14 @@ describe('publicPostService', () => {
     expect(posts[0]).toMatchObject({
       slug: 'hello', date: '2026-01-02T00:00:00Z', publishedAt: '2026-01-02T00:00:00Z', nextSteps: 'n'
     });
-    expect(posts[0].artifacts[0]).toMatchObject({ aiName: 'ai-x', fileType: 'png', url: 'https://cdn/x.png' });
+    expect(posts[0].artifacts[0]).toMatchObject({ aiName: 'ai-x', fileType: 'png', url: 'https://cdn/x.png?token=signed' });
+    expect(signAssetUrls).toHaveBeenCalledWith(['https://cdn/x.png']);
+  });
+
+  it('signs asset URLs on a single post', async () => {
+    result = { data: row, error: null };
+    const post = await getPublishedPost('hello');
+    expect(post?.artifacts[0].url).toBe('https://cdn/x.png?token=signed');
   });
 
   it('gets one published post by slug and returns null when missing', async () => {
