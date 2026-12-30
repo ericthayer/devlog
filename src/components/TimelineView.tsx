@@ -1,12 +1,18 @@
 
 import React, { useState, useMemo } from 'react';
 import { Icon } from './Icon';
+import { PostTitle } from './PostTitle/PostTitle';
 import { CaseStudy } from '../types';
+import { Link } from '../router/Link';
 
 interface TimelineViewProps {
   caseStudies: CaseStudy[];
   assetsCount: number;
   onSelectStudy: (study: CaseStudy) => void;
+  /** When set, each card title is a real link to this URL (public feed). */
+  getStudyHref?: (study: CaseStudy) => string;
+  /** Hide the all/draft/published filter (public feed shows published only). */
+  showStatusFilter?: boolean;
 }
 
 type SortOrder = 'newest' | 'oldest';
@@ -14,7 +20,9 @@ type SortOrder = 'newest' | 'oldest';
 export const TimelineView: React.FC<TimelineViewProps> = ({
   caseStudies,
   assetsCount,
-  onSelectStudy
+  onSelectStudy,
+  getStudyHref,
+  showStatusFilter = true
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<'all' | 'draft' | 'published'>('all');
@@ -68,29 +76,31 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
             <input
               type="text"
               placeholder="QUERY DATABASE: TAGS / TITLES / CHALLENGES..."
-              className="w-full pl-14 pr-6 py-5 brutalist-border !border-4 mono text-sm font-black placeholder:text-zinc-400 focus:outline-none focus:bg-white bg-zinc-50 transition-all focus:brutalist-shadow-sm"
+              className="w-full pl-14 pr-6 py-5 brutalist-border !border-4 mono text-sm font-bold placeholder:text-zinc-400 focus:outline-none focus:bg-white bg-zinc-50 transition-all focus:brutalist-shadow-sm"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
 
           <div className="flex flex-wrap gap-3">
+            {showStatusFilter && (
             <div className="flex brutalist-border bg-white overflow-hidden h-full">
               {(['all', 'draft', 'published'] as const).map((status) => (
                 <button
                   key={status}
                   onClick={() => setSelectedStatus(status)}
-                  className={`px-6 py-4 text-[11px] font-black uppercase border-r last:border-r-0 border-black transition-all ${selectedStatus === status ? 'bg-amber-300' : 'hover:bg-zinc-50'
+                  className={`px-6 py-4 text-[11px] font-bold uppercase border-r last:border-r-0 border-black transition-all ${selectedStatus === status ? 'bg-amber-300' : 'hover:bg-zinc-50'
                     }`}
                 >
                   {status}
                 </button>
               ))}
             </div>
+            )}
 
             <button
               onClick={() => setSortOrder(prev => prev === 'newest' ? 'oldest' : 'newest')}
-              className="px-6 py-4 brutalist-border bg-white text-[11px] font-black uppercase flex items-center gap-3 hover:bg-amber-300 transition-all"
+              className="px-6 py-4 brutalist-border bg-white text-[11px] font-bold uppercase flex items-center gap-3 hover:bg-amber-300 transition-all"
             >
               <Icon name={sortOrder === 'newest' ? 'ArrowDownNarrowWide' : 'ArrowUpNarrowWide'} size={18} />
               {sortOrder === 'newest' ? 'NEWEST' : 'OLDEST'}
@@ -102,7 +112,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
           <div className="flex flex-wrap gap-2 pt-5 border-t-4 border-black border-dotted">
             <button
               onClick={() => setSelectedTag(null)}
-              className={`px-4 py-1.5 text-[10px] font-black uppercase transition-all border-2 border-black ${selectedTag === null ? 'bg-black text-white' : 'bg-white hover:bg-zinc-100'
+              className={`px-4 py-1.5 text-[10px] font-bold uppercase transition-all border-2 border-black ${selectedTag === null ? 'bg-black text-white' : 'bg-white hover:bg-zinc-100'
                 }`}
             >
               SHOW_ALL
@@ -111,7 +121,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
               <button
                 key={tag}
                 onClick={() => setSelectedTag(tag === selectedTag ? null : tag)}
-                className={`px-4 py-1.5 text-[10px] font-black uppercase transition-all border-2 border-black ${selectedTag === tag ? 'bg-amber-300' : 'bg-white hover:bg-zinc-100'
+                className={`px-4 py-1.5 text-[10px] font-bold uppercase transition-all border-2 border-black ${selectedTag === tag ? 'bg-amber-300' : 'bg-white hover:bg-zinc-100'
                   }`}
               >
                 #{tag}
@@ -125,7 +135,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         {filteredStudies.length === 0 ? (
           <div className="col-span-full border-4 border-dashed border-zinc-300 p-32 flex flex-col items-center justify-center text-center bg-white opacity-60">
             <Icon name="MonitorX" size={100} className="text-zinc-200 mb-8" />
-            <h3 className="mono font-black text-3xl text-zinc-400 uppercase italic">
+            <h3 className="mono font-bold text-3xl text-zinc-400 uppercase">
               Record_Not_Found
             </h3>
             <p className="mono text-xs text-zinc-300 mt-4 uppercase">Adjusting search parameters might restore data connectivity.</p>
@@ -139,19 +149,23 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
             >
               <div className="p-8 md:p-10 flex-1 flex flex-col">
                 <div className="flex justify-between items-center mb-8">
-                  <span className={`px-4 py-1.5 brutalist-border text-[10px] font-black uppercase italic ${study.status === 'published' ? 'brutalist-bg-success text-black' : 'brutalist-bg-accent text-black'
+                  <span className={`px-4 py-1.5 brutalist-border text-[10px] font-bold uppercase ${study.status === 'published' ? 'brutalist-bg-success text-black' : 'brutalist-bg-accent text-black'
                     }`}>
                     {study.status}
                   </span>
-                  <div className="flex items-center gap-2 mono text-[10px] font-black opacity-40 uppercase">
+                  <div className="flex items-center gap-2 mono text-[10px] font-bold opacity-40 uppercase">
                     <Icon name="Calendar" size={12} />
                     {new Date(study.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                   </div>
                 </div>
 
-                <h3 className="text-3xl md:text-4xl font-black leading-tight mb-6 group-hover:underline uppercase italic line-clamp-2 decoration-8 decoration-amber-300 underline-offset-4">
-                  {study.title}
-                </h3>
+                <PostTitle as="h3" variant="card" className="group-hover:underline decoration-8 decoration-amber-300 underline-offset-4">
+                  {getStudyHref ? (
+                    <Link to={getStudyHref(study)} className="focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-300">
+                      {study.title}
+                    </Link>
+                  ) : study.title}
+                </PostTitle>
 
                 <p className="text-base line-clamp-3 mb-8 opacity-70 leading-relaxed font-bold text-zinc-600 flex-1">
                   {study.problem}
@@ -159,12 +173,12 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
                 <div className="flex flex-wrap gap-2 mt-auto">
                   {study.tags.slice(0, 4).map(tag => (
-                    <span key={tag} className="bg-zinc-100 text-black px-3 py-1 text-[9px] font-black uppercase tracking-widest border border-black/10">
+                    <span key={tag} className="bg-zinc-100 text-black px-3 py-1 text-[9px] font-bold uppercase tracking-widest border border-black/10">
                       #{tag}
                     </span>
                   ))}
                   {study.tags.length > 4 && (
-                    <span className="text-[9px] font-black uppercase opacity-30 self-center">+{study.tags.length - 4} MORE</span>
+                    <span className="text-[9px] font-bold uppercase opacity-30 self-center">+{study.tags.length - 4} MORE</span>
                   )}
                 </div>
               </div>
@@ -180,7 +194,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                     </div>
                   ))}
                   {study.artifacts.length > 5 && (
-                    <div className="w-12 h-12 brutalist-border bg-black text-white flex items-center justify-center text-[10px] font-black">
+                    <div className="w-12 h-12 brutalist-border bg-black text-white flex items-center justify-center text-[10px] font-bold">
                       +{study.artifacts.length - 5}
                     </div>
                   )}

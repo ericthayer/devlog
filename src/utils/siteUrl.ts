@@ -12,3 +12,6 @@ export const getSiteUrl = (): string => {
   const base = configured || window.location.origin;
   return base.endsWith('/') ? base : `${base}/`;
 };
+
+/** Where auth emails and OAuth return to: the signed-in studio, not the public feed. */
+export const getStudioUrl = (): string => `${getSiteUrl()}studio`;
