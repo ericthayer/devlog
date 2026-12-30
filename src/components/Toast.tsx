@@ -33,7 +33,7 @@ export const Toast: React.FC<ToastProps> = ({ message, type = 'error', onClose, 
     <div className={`fixed top-6 right-6 z-[1000] p-5 brutalist-border brutalist-shadow flex items-center gap-4 animate-in slide-in-from-right-10 duration-300 ${variants[type]}`}>
       <Icon name={icons[type]} size={24} />
       <div className="flex flex-col">
-        <span className="font-black uppercase text-xs mono mb-1">{type}_ALERT</span>
+        <span className="font-bold uppercase text-xs mono mb-1">{type}_ALERT</span>
         <p className="font-bold text-sm tracking-tight">{message}</p>
       </div>
       <button

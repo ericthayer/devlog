@@ -36,7 +36,7 @@ export const PostTitle: React.FC<PostTitleProps> = ({
   ...props
 }) => (
   <Tag
-    className={`font-black text-balance break-words ${variantStyles[variant]} ${className}`.trim()}
+    className={`font-bold text-balance break-words ${variantStyles[variant]} ${className}`.trim()}
     {...props}
   >
     {children}

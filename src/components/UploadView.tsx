@@ -43,7 +43,7 @@ export const UploadView: React.FC<UploadViewProps> = ({
     <div className="flex flex-col h-full bg-white">
       <header className="p-6 border-b-4 border-black bg-white flex flex-wrap gap-4 items-center justify-between">
         <div>
-          <h3 className="text-2xl font-black uppercase italic leading-none">Capture_System</h3>
+          <h3 className="text-2xl font-bold uppercase leading-none">Capture_System</h3>
           <p className="mono text-[10px] font-bold mt-1 opacity-60">READY FOR MULTI-FILE INGESTION</p>
         </div>
         {!isUploading && (
@@ -51,7 +51,7 @@ export const UploadView: React.FC<UploadViewProps> = ({
             {assets.length > 0 && (
               <button 
                 onClick={onCreateStudy}
-                className="mono text-[11px] font-black uppercase bg-amber-300 text-black px-3 py-1.5 min-h-[32px] !border-2 border-black flex items-center gap-1.5 hover:bg-black hover:text-amber-300 transition-all active:translate-y-0.5 animate-in fade-in zoom-in duration-300"
+                className="mono text-[11px] font-bold uppercase bg-amber-300 text-black px-3 py-1.5 min-h-[32px] !border-2 border-black flex items-center gap-1.5 hover:bg-black hover:text-amber-300 transition-all active:translate-y-0.5 animate-in fade-in zoom-in duration-300"
               >
                 <Icon name="Zap" size={16} />
                 Generate
@@ -60,7 +60,7 @@ export const UploadView: React.FC<UploadViewProps> = ({
             {assets.length === 0 && (
               <button 
                 onClick={() => onAddDemoAssets?.(DEMO_ASSETS)}
-                className="mono text-[11px] min-h-[32px] font-black uppercase bg-black text-white px-3 py-1.5 flex items-center gap-1.5 hover:bg-zinc-800 transition-colors"
+                className="mono text-[11px] min-h-[32px] font-bold uppercase bg-black text-white px-3 py-1.5 flex items-center gap-1.5 hover:bg-zinc-800 transition-colors"
               >
                 LOAD_DEMO
               </button>
@@ -68,7 +68,7 @@ export const UploadView: React.FC<UploadViewProps> = ({
             {/* Add Asset */}
             <button 
               onClick={onOpenManualModal}
-              className="mono text-[11px] font-black uppercase bg-zinc-200 hover:bg-zinc-300 text-black px-2 py-1 !border-2 border-black min-h-[32px] flex items-center justify-center w-[32px]"
+              className="mono text-[11px] font-bold uppercase bg-zinc-200 hover:bg-zinc-300 text-black px-2 py-1 !border-2 border-black min-h-[32px] flex items-center justify-center w-[32px]"
               title="Manual Ingress"
             >
               <Icon name="Plus" size={18} />
@@ -93,8 +93,8 @@ export const UploadView: React.FC<UploadViewProps> = ({
           <div className="flex items-center gap-3">
             <Icon name="BrainCircuit" size={20} />
             <div>
-              <p className="font-black uppercase italic text-[10px]">DEEP_THINKING</p>
-              <p className="mono text-[7px] uppercase opacity-60 italic">GEMINI 3 PRO 32K</p>
+              <p className="font-bold uppercase text-[10px]">DEEP_THINKING</p>
+              <p className="mono text-[7px] uppercase opacity-60">GEMINI 3 PRO 32K</p>
             </div>
           </div>
           <button 
@@ -117,7 +117,7 @@ export const UploadView: React.FC<UploadViewProps> = ({
             <div className="group-hover:scale-110 transition-transform duration-300 text-black">
               <Icon name="UploadCloud" size={48} className="mb-2" />
             </div>
-            <p className="text-xl font-black uppercase tracking-tight text-center">Drop Artifacts</p>
+            <p className="text-xl font-bold uppercase tracking-tight text-center">Drop Artifacts</p>
             <p className="mono text-[11px] mt-2 bg-black text-white px-3 py-0.5 uppercase tracking-widest text-center">
               SELECT FILES (ZIP SUPPORTED)
             </p>
@@ -127,11 +127,11 @@ export const UploadView: React.FC<UploadViewProps> = ({
         {assets.length > 0 && (
           <div className="space-y-6 animate-in slide-in-from-bottom-2">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-black uppercase italic">Staged Pipeline ({assets.length})</h3>
+              <h3 className="text-lg font-bold uppercase">Staged Pipeline ({assets.length})</h3>
               {!isUploading && (
                 <button 
                   onClick={onClearAssets}
-                  className="mono text-[11px] font-black uppercase bg-zinc-200 text-black px-3 py-1 !border-2 border-black hover:bg-zinc-300 flex items-center gap-1.5 transition-colors"
+                  className="mono text-[11px] font-bold uppercase bg-zinc-200 text-black px-3 py-1 !border-2 border-black hover:bg-zinc-300 flex items-center gap-1.5 transition-colors"
                 >
                   CLEAR
                 </button>
@@ -159,7 +159,7 @@ export const UploadView: React.FC<UploadViewProps> = ({
                         <div className="bg-black/5 p-4 rounded-full group-hover:bg-amber-300 transition-colors">
                           <Icon name={asset.fileType.match(/(mp4|webm|mov)/i) ? 'Video' : 'FileCode'} size={32} className="opacity-40" />
                         </div>
-                        <span className="mono text-[8px] font-black opacity-40 uppercase">{asset.fileType} artifact detected</span>
+                        <span className="mono text-[8px] font-bold opacity-40 uppercase">{asset.fileType} artifact detected</span>
                       </div>
                     )}
                     <div className="absolute top-2 right-2 bg-black text-amber-300 px-2 py-0.5 text-[8px] font-bold uppercase mono border border-black/20">
@@ -167,9 +167,9 @@ export const UploadView: React.FC<UploadViewProps> = ({
                     </div>
                   </div>
                   <div className="p-3">
-                    <p className="mono text-[9px] font-black break-all leading-tight mb-1 uppercase line-clamp-1">{asset.aiName}</p>
+                    <p className="mono text-[9px] font-bold break-all leading-tight mb-1 uppercase line-clamp-1">{asset.aiName}</p>
                     <div className="flex justify-between items-center mt-2 pt-2 border-t border-dotted border-black">
-                      <span className="text-[8px] font-black bg-zinc-100 px-2 py-0.5 border border-black uppercase">{asset.topic}</span>
+                      <span className="text-[8px] font-bold bg-zinc-100 px-2 py-0.5 border border-black uppercase">{asset.topic}</span>
                       {!isUploading && (
                         <button 
                           onClick={() => onRemoveAsset(asset.id)}
@@ -204,14 +204,14 @@ export const UploadView: React.FC<UploadViewProps> = ({
         <div className="p-6 border-t-4 border-black bg-white mt-auto">
           <div className="flex items-center gap-3 justify-center text-red-600">
             <Icon name="Lock" size={16} />
-            <span className="mono text-[10px] font-black uppercase">READ-ONLY ACCESS</span>
+            <span className="mono text-[10px] font-bold uppercase">READ-ONLY ACCESS</span>
           </div>
         </div>
       ) : (
         <div className="p-6 border-t-4 border-black bg-white mt-auto">
           <div className="flex items-center gap-3 justify-center text-zinc-400">
             <Icon name="ShieldCheck" size={16} />
-            <span className="mono text-[10px] font-black uppercase">End-to-End Encrypted Node</span>
+            <span className="mono text-[10px] font-bold uppercase">End-to-End Encrypted Node</span>
           </div>
         </div>
       )}

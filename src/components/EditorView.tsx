@@ -29,12 +29,12 @@ export const EditorView: React.FC<EditorViewProps> = ({ study, onSave, onCancel 
   };
 
   const inputStyles = "w-full p-4 brutalist-border bg-gray-50 mono text-sm font-bold focus:outline-none focus:bg-white transition-colors";
-  const labelStyles = "block text-sm font-black uppercase mb-2 italic";
+  const labelStyles = "block text-sm font-bold uppercase mb-2";
 
   return (
     <div className="animate-in fade-in duration-500 bg-[#F9F9F9]">
       <div className="sticky top-0 bg-white border-b-4 border-black p-4 z-40 flex justify-between items-center md:px-6">
-        <button onClick={onCancel} className="flex items-center gap-2 font-black uppercase hover:translate-x-[-4px] transition-transform">
+        <button onClick={onCancel} className="flex items-center gap-2 font-bold uppercase hover:translate-x-[-4px] transition-transform">
           <Icon name="X" />
           Cancel
         </button>
@@ -52,7 +52,7 @@ export const EditorView: React.FC<EditorViewProps> = ({ study, onSave, onCancel 
 
       <form className="max-w-4xl mx-auto p-4 md:p-12 pb-48 space-y-10" onSubmit={handleSubmit}>
         <header className="mb-12 border-b-8 border-black pb-8">
-          <h2 className="text-5xl font-black uppercase italic tracking-tighter mb-2">Editor_Core</h2>
+          <h2 className="text-5xl font-bold uppercase tracking-tighter mb-2">Editor_Core</h2>
           <p className="mono text-xs font-bold opacity-60 uppercase">Modifying Record: {study.id}</p>
         </header>
 
@@ -132,7 +132,7 @@ export const EditorView: React.FC<EditorViewProps> = ({ study, onSave, onCancel 
         <div className="bg-black text-white p-8 brutalist-shadow-sm flex items-start gap-4 mt-12">
             <Icon name="AlertTriangle" size={32} className="text-amber-300 shrink-0" />
             <div>
-              <h4 className="font-black text-xl uppercase mb-1">Integrity Check</h4>
+              <h4 className="font-bold text-xl uppercase mb-1">Integrity Check</h4>
               <p className="mono text-xs opacity-60 leading-relaxed uppercase">
                 Saving these changes will overwrite the previous record in the local intelligence database. Artifact links will be preserved.
               </p>
