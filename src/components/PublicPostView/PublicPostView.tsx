@@ -44,7 +44,7 @@ export const PublicPostView: React.FC<PublicPostViewProps> = ({ slug }) => {
 
   if (state.kind !== 'ready') {
     return (
-      <p role="status" aria-live="polite" className="p-4 md:p-12 mono text-sm font-black uppercase">
+      <p role="status" aria-live="polite" className="p-4 md:p-12 mono text-sm font-bold uppercase">
         {state.kind === 'loading' ? 'LOADING...' : 'This post could not be loaded. Try again in a moment.'}
       </p>
     );

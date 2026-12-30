@@ -17,7 +17,7 @@ export const Root: React.FC = () => {
     case 'studio':
       return (
         <AuthProvider>
-          <Suspense fallback={<p role="status" className="h-screen flex items-center justify-center text-2xl font-black mono">LOADING...</p>}>
+          <Suspense fallback={<p role="status" className="h-screen flex items-center justify-center text-2xl font-bold mono">LOADING...</p>}>
             <App />
           </Suspense>
         </AuthProvider>

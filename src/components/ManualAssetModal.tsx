@@ -50,7 +50,7 @@ export const ManualAssetModal: React.FC<ManualAssetModalProps> = ({ onAdd, onClo
   };
 
   const inputStyles = "w-full p-3 brutalist-border bg-gray-50 mono text-xs font-bold focus:outline-none focus:bg-white transition-colors";
-  const labelStyles = "block text-[10px] font-black uppercase mb-1 italic opacity-60";
+  const labelStyles = "block text-[10px] font-bold uppercase mb-1 opacity-60";
 
   return (
     <div 
@@ -72,7 +72,7 @@ export const ManualAssetModal: React.FC<ManualAssetModalProps> = ({ onAdd, onClo
         </button>
 
         <header className="mb-6 border-b-4 border-black pb-4">
-          <h3 className="text-2xl font-black uppercase italic leading-none">Manual_Ingress</h3>
+          <h3 className="text-2xl font-bold uppercase leading-none">Manual_Ingress</h3>
           <p className="mono text-[8px] font-bold mt-1 opacity-40 uppercase">Create Local Knowledge Node</p>
         </header>
 

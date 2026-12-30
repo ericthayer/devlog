@@ -18,7 +18,7 @@ export const SettingsItem: React.FC<SettingsItemProps> = ({ icon, label, descrip
           <Icon name={icon} size={18} />
         </div>
         <div>
-          <span className="font-black uppercase italic text-xs block">{label}</span>
+          <span className="font-bold uppercase text-xs block">{label}</span>
           {description && <span className="mono text-[8px] font-bold opacity-40 uppercase block mt-0.5">{description}</span>}
         </div>
       </div>
