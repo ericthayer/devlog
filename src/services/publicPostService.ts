@@ -1,5 +1,6 @@
 import { supabase } from '../utils/supabase';
 import { Asset, CaseStudy, PostStatus } from '../types';
+import { signAssetUrls } from './assetUrls';
 
 /**
  * Read-only access to published posts for signed-out visitors.
@@ -70,6 +71,22 @@ export const mapPublishedPost = (row: PublishedPostRow): CaseStudy => ({
   artifacts: (row.assets ?? []).map(mapAsset)
 });
 
+/**
+ * The `assets` bucket is private, so stored asset URLs do not load on their own.
+ * Swap them for signed URLs in one Storage request for every row on the page.
+ */
+const withSignedPostAssets = async (rows: PublishedPostRow[]): Promise<PublishedPostRow[]> => {
+  const signed = await signAssetUrls(
+    rows.flatMap((row) => (row.assets ?? []).map((asset) => asset.url ?? ''))
+  );
+  return rows.map((row) => ({
+    ...row,
+    assets: (row.assets ?? []).map((asset) =>
+      asset.url ? { ...asset, url: signed.get(asset.url) ?? asset.url } : asset
+    )
+  }));
+};
+
 const POST_COLUMNS =
   'id, title, slug, status, created_at, published_at, updated_at, tags, problem, approach, outcome, next_steps, seo_metadata, assets(*)';
 
@@ -81,7 +98,8 @@ export const listPublishedPosts = async (): Promise<CaseStudy[]> => {
     .order('published_at', { ascending: false });
 
   if (error) throw error;
-  return ((data ?? []) as unknown as PublishedPostRow[]).map(mapPublishedPost);
+  const rows = await withSignedPostAssets((data ?? []) as unknown as PublishedPostRow[]);
+  return rows.map(mapPublishedPost);
 };
 
 /** Returns the published post with this slug, or null when none exists. */
@@ -94,5 +112,7 @@ export const getPublishedPost = async (slug: string): Promise<CaseStudy | null> 
     .maybeSingle();
 
   if (error) throw error;
-  return data ? mapPublishedPost(data as unknown as PublishedPostRow) : null;
+  if (!data) return null;
+  const [row] = await withSignedPostAssets([data as unknown as PublishedPostRow]);
+  return mapPublishedPost(row);
 };
